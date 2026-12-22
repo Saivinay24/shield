@@ -31,7 +31,7 @@
 <script type="module">
 import { $, api, follow, paymentLook, rupees } from "/static/common.js";
 import { openMic, pcm16, record } from "/static/recorder.js";
-const RECORD_SECONDS = 10, SAY_SECONDS = 6;
+const RECORD_SECONDS = 10, SAY_SECONDS = 5;
 let token, state, stopMic;
 const note = (t) => ($("note").textContent = t);
 const guard = (run) => async () => { try { note(""); await run(); } catch (e) { note(e.message); } };
@@ -43,8 +43,8 @@ $("form").onsubmit = async (e) => {
       const r = await api(null, "POST", "/api/calls", { owner_name: $("name").value, amount_rupees: Number($("amt").value) });
       token = (await r.json()).token; follow(token, show, () => location.reload());
     }
-    $("wave").hidden = false; note("Recording. Say anything, like what you did today.");
-    const voice = await record(RECORD_SECONDS, $("wave"));
+    $("wave").hidden = false; note("Opening the microphone");
+    const voice = await record(RECORD_SECONDS, $("wave"), () => note("Recording. Say anything, like what you did today."));
     note("Copying your voice");
     const done = await (await api(token, "POST", "/api/voice?consent=true", voice)).json();
     $("links").innerHTML = await (await api(token, "GET", "/api/links")).text();
@@ -58,9 +58,10 @@ $("real").onclick = guard(() => api(token, "POST", "/api/ring", { speaker: "live
 $("end").onclick = guard(() => api(token, "DELETE", "/api/calls"));
 $("say").onclick = guard(async () => {
   $("wave").hidden = false; stopLive();
-  const said = await record(SAY_SECONDS, $("wave")); $("wave").hidden = true;
+  note("Opening the microphone");
+  const said = await record(SAY_SECONDS, $("wave"), () => note("Say it now")); note("Checking the words"); $("wave").hidden = true;
   const r = await (await api(token, "POST", "/api/check/answer", said)).json();
-  if (r.check !== "passed") note(r.heard ? `We heard "${r.heard.trim()}".` : "We did not hear anything.");
+  note(r.check === "passed" ? "" : r.heard ? `We heard "${r.heard.trim()}".` : "We did not hear anything.");
 });
 
 async function startLive() {

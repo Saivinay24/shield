@@ -21,9 +21,14 @@ export function pcm16(chunks) {
   return out;
 }
 
-export async function record(seconds, canvas) {
+/** onOpen runs only once sound is really arriving, so nobody starts speaking too early. */
+export async function record(seconds, canvas, onOpen = () => {}) {
   const chunks = [];
-  const close = await openMic((c) => { chunks.push(c); draw(canvas, chunks); });
+  let heard;
+  const first = new Promise((done) => (heard = done));
+  const close = await openMic((c) => { chunks.push(c); heard(); draw(canvas, chunks); });
+  await first;
+  onOpen();
   await new Promise((done) => setTimeout(done, seconds * 1000));
   close();
   return pcm16(chunks);

@@ -22,9 +22,9 @@ label.tick input { width: 1.5rem; height: 1.5rem }
 input:not([type=checkbox]) { font: inherit; font-size: 1.3rem; padding: .8rem 1rem; border: 0; border-radius: .9rem; color: var(--ink); width: 13rem }
 canvas { width: 100%; height: clamp(5rem, 16vh, 10rem) }
 .links { display: flex; flex-wrap: wrap; gap: 2rem }
-.links figure { display: grid; gap: .6rem; max-width: 13rem; font-size: 1.05rem }
-.links svg { width: 11rem; height: 11rem; background: #fff; border-radius: .6rem }
+.links figure { display: grid; gap: .8rem; font-size: 1.6rem; font-weight: 700 }
+.links svg { width: min(22rem, 42vh); height: min(22rem, 42vh); background: #fff; border-radius: .6rem }
 .links a { color: inherit }
-.note { min-height: 1.5em; font-size: 1.1rem }
+.note { min-height: 1.5em; font-size: 1.4rem }
 [hidden] { display: none !important }
 @media (prefers-reduced-motion: reduce) { body { transition: none } }

@@ -10,14 +10,22 @@ dependencies = [
     "segno>=1.6.6",
 ]
 
+[project.scripts]
+shield = "shield.run:main"
+
 [project.optional-dependencies]
 mac = [
     "mlx-audio>=0.6.13",
     "mlx-whisper>=0.4.3",
+    "scipy>=1.14",
 ]
 
 [dependency-groups]
-dev = ["pytest>=8", "httpx>=0.27"]
+dev = [
+    "pytest>=8",
+    "httpx>=0.27",
+    "playwright>=1.66.1",
+]
 
 [build-system]
 requires = ["hatchling"]

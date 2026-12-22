@@ -29,10 +29,14 @@ def _normalise(text: str) -> tuple[str, set[str]]:
     return digits, words
 
 
+def _new_digits() -> str:
+    return "".join(str(secrets.randbelow(10)) for _ in range(CHECK_DIGITS))
+
+
 @dataclass
 class LiveCheck:
     issued_at: float
-    digits: str = field(default_factory=lambda: "".join(str(secrets.randbelow(10)) for _ in range(CHECK_DIGITS)))
+    digits: str = field(default_factory=_new_digits)
     word: str = field(default_factory=lambda: secrets.choice(WORDS))
     attempts_left: int = CHECK_ATTEMPTS
     state: Check = Check.NOT_STARTED
@@ -42,7 +46,7 @@ class LiveCheck:
         return f"{' '.join(self.digits)} {self.word}"
 
     def answer(self, transcript: str, now: float) -> Check:
-        """Score one attempt. Finished checks do not change."""
+        """Score one attempt. A miss gets a new phrase with its own time. Finished checks do not change."""
         if self.state is not Check.NOT_STARTED:
             return self.state
         digits, words = _normalise(transcript)
@@ -54,4 +58,6 @@ class LiveCheck:
             self.attempts_left -= 1
             if self.attempts_left <= 0:
                 self.state = Check.FAILED
+            else:
+                self.digits, self.word, self.issued_at = _new_digits(), secrets.choice(WORDS), now
         return self.state

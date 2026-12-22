@@ -24,7 +24,7 @@ def test_wrong_words_do_not_pass(said):
 def test_one_slip_is_forgiven_two_are_not():
     c = make()
     c.answer("4 0 7 mango", 102.0)
-    assert c.answer("4 0 7 1 mango", 106.0) is Check.PASSED
+    assert c.answer(c.phrase, 106.0) is Check.PASSED
     c = make()
     c.answer("no", 102.0)
     assert c.answer("no", 103.0) is Check.FAILED
@@ -42,3 +42,17 @@ def test_a_finished_check_cannot_be_reopened():
 
 def test_phrases_differ_between_calls():
     assert len({LiveCheck(0.0).phrase for _ in range(50)}) > 45
+
+
+def test_a_miss_gives_a_new_phrase_and_a_full_new_time_limit():
+    c = LiveCheck(issued_at=0.0)
+    first = c.phrase
+    c.answer("wrong words", 10.0)
+    assert c.state is Check.NOT_STARTED and c.phrase != first
+    assert c.answer(first, 11.0) is Check.FAILED
+
+
+def test_a_real_person_can_pass_on_the_second_try():
+    c = LiveCheck(issued_at=0.0)
+    c.answer("wrong words", 10.0)
+    assert c.answer(c.phrase, 20.0) is Check.PASSED

@@ -130,3 +130,10 @@ def test_qr_links_are_for_the_stage_only(world):
     page = world["do"]("stage", "GET", "/api/links").text
     assert page.count("<svg") == 2 and world["t"]["owner"] in page and world["t"]["stage"] not in page
     assert world["do"]("family", "GET", "/api/links").status_code == 403
+
+
+def test_only_the_laptop_can_open_a_call_when_phones_share_the_wifi():
+    new = dict(owner_name="Asha", amount_rupees=50000)
+    app = create_app(stage_on_this_machine_only=True)
+    assert TestClient(app, client=("192.168.1.9", 5000)).post("/api/calls", json=new).status_code == 403
+    assert TestClient(app, client=("127.0.0.1", 5000)).post("/api/calls", json=new).status_code == 201

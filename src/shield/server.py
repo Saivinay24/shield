@@ -34,7 +34,8 @@ class OwnerAnswer(BaseModel):
     confirmed: bool
 
 
-def create_app(cloner=None, listener=None, transcriber=None, clock=time.monotonic) -> FastAPI:
+def create_app(cloner=None, listener=None, transcriber=None, clock=time.monotonic,
+               stage_on_this_machine_only=False) -> FastAPI:
     app = FastAPI(title="Shield")
     cloner = cloner or NotInstalled("The voice cloner")
     listener = listener or NotInstalled("The voice listener")
@@ -103,7 +104,10 @@ def create_app(cloner=None, listener=None, transcriber=None, clock=time.monotoni
         return dict(ok=True, engines=ready)
 
     @app.post("/api/calls", status_code=201)
-    def open_call(new: NewCall):
+    def open_call(new: NewCall, request: Request):
+        # Only a call's opener can clone a voice, so nobody else on the Wi-Fi gets a cloning tool.
+        if stage_on_this_machine_only and request.client.host not in ("127.0.0.1", "::1"):
+            raise HTTPException(403, "Start the demo on the laptop.")
         call = book.open(new.owner_name.strip() or "Someone", new.amount_rupees, clock())
         return dict(token=call.links[Role.STAGE], **call.view(Role.STAGE))
 
