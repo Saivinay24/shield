@@ -13,3 +13,21 @@ CHECK_SECONDS = 12.0
 
 # One slip (noise, a misheard digit) must not lock out the real person.
 CHECK_ATTEMPTS = 2
+
+# The listener needs this much speech before it may say anything. Our earlier work
+# measured that decisions on shorter audio are mostly noise.
+LISTEN_MIN_SECONDS = 1.5
+LISTEN_HOP_SECONDS = 0.5
+LISTEN_WINDOW_SECONDS = 4.0
+
+# Between these two scores the listener says "unsure". Placeholders until they are set
+# from real phone recordings in evidence/.
+CLEAR_BELOW = 0.30
+CLONED_ABOVE = 0.80
+
+VOICE_MIN_SECONDS = 4.0
+VOICE_MAX_SECONDS = 20.0
+
+# A cloned voice is somebody's identity: it lives in memory only and is wiped on time.
+CALL_LIFETIME_SECONDS = 15 * 60
+MAX_CALLS = 50
