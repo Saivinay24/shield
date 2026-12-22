@@ -25,7 +25,7 @@ class FakeTranscriber:
         return self.said
 
 
-VOICE = to_pcm16(np.zeros(5 * SAMPLE_RATE, np.float32))
+VOICE = to_pcm16(np.zeros(8 * SAMPLE_RATE, np.float32))
 
 
 @pytest.fixture
@@ -114,7 +114,7 @@ def test_voices_are_wiped_after_fifteen_minutes(world):
 def test_recording_limits(world):
     short = to_pcm16(np.zeros(SAMPLE_RATE, np.float32))
     assert world["do"]("stage", "POST", "/api/voice?consent=true", content=short).status_code == 422
-    assert world["do"]("stage", "POST", "/api/voice?consent=true", content=VOICE * 6).status_code == 413
+    assert world["do"]("stage", "POST", "/api/voice?consent=true", content=VOICE * 3).status_code == 413
     assert world["do"]("stage", "POST", "/api/voice?consent=true", content=b"x" * 7).status_code == 422
 
 
@@ -124,3 +124,9 @@ def test_missing_model_says_so_instead_of_guessing():
     r = web.post("/api/voice?consent=true", content=VOICE, headers={"X-Call-Token": c["token"]})
     assert r.status_code == 503
     assert web.get("/health").json()["engines"] == dict(cloner=False, listener=False, transcriber=False)
+
+
+def test_qr_links_are_for_the_stage_only(world):
+    page = world["do"]("stage", "GET", "/api/links").text
+    assert page.count("<svg") == 2 and world["t"]["owner"] in page and world["t"]["stage"] not in page
+    assert world["do"]("family", "GET", "/api/links").status_code == 403

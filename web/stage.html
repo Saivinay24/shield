@@ -1,1 +1,93 @@
 <!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shield</title><link rel="stylesheet" href="/static/style.css"></head>
+<body data-tone="calm"><main>
+<section id="setup">
+  <h1 class="state">Lend us your voice</h1>
+  <p class="why" style="margin:1rem 0 2rem">Speak for ten seconds. We will copy your voice and use it to ask your family for money.</p>
+  <form id="form" class="row">
+    <label>Your name<input id="name" required maxlength="40" autocomplete="off"></label>
+    <label>Amount in rupees<input id="amt" required inputmode="numeric" pattern="[0-9]+" value="50000"></label>
+    <button id="rec">Record my voice</button>
+    <label class="tick"><input type="checkbox" id="ok" required>I agree to my voice being copied for this demo. It is deleted when the demo ends.</label>
+  </form>
+</section>
+<section id="live" hidden>
+  <p class="amount" id="amount"></p>
+  <p class="state" id="state"></p>
+  <p class="why" id="why"></p>
+</section>
+<p class="phrase" id="phrase"></p>
+<canvas id="wave" hidden aria-hidden="true"></canvas>
+<div class="links" id="links"></div>
+<p class="note" id="note" role="status"></p>
+<div class="row push" id="actions" hidden>
+  <button id="clone">Call with the copied voice</button>
+  <button id="real" class="plain">Call as the real person</button>
+  <button id="say" hidden>Say the phrase</button>
+  <button id="end" class="plain">End and delete voice</button>
+</div>
+</main>
+<script type="module">
+import { $, api, follow, paymentLook, rupees } from "/static/common.js";
+import { openMic, pcm16, record } from "/static/recorder.js";
+const RECORD_SECONDS = 10, SAY_SECONDS = 6;
+let token, state, stopMic;
+const note = (t) => ($("note").textContent = t);
+const guard = (run) => async () => { try { note(""); await run(); } catch (e) { note(e.message); } };
+
+$("form").onsubmit = async (e) => {
+  e.preventDefault(); $("rec").disabled = true;
+  try {
+    if (!token) {
+      const r = await api(null, "POST", "/api/calls", { owner_name: $("name").value, amount_rupees: Number($("amt").value) });
+      token = (await r.json()).token; follow(token, show, () => location.reload());
+    }
+    $("wave").hidden = false; note("Recording. Say anything, like what you did today.");
+    const voice = await record(RECORD_SECONDS, $("wave"));
+    note("Copying your voice");
+    const done = await (await api(token, "POST", "/api/voice?consent=true", voice)).json();
+    $("links").innerHTML = await (await api(token, "GET", "/api/links")).text();
+    $("setup").hidden = true; $("wave").hidden = true; $("actions").hidden = false;
+    note(`Your voice was copied in ${done.clone_seconds} seconds.`);
+  } catch (err) { note(err.message); $("rec").disabled = false; }
+};
+
+$("clone").onclick = guard(() => api(token, "POST", "/api/ring", { speaker: "clone" }));
+$("real").onclick = guard(() => api(token, "POST", "/api/ring", { speaker: "live" }));
+$("end").onclick = guard(() => api(token, "DELETE", "/api/calls"));
+$("say").onclick = guard(async () => {
+  $("wave").hidden = false; stopLive();
+  const said = await record(SAY_SECONDS, $("wave")); $("wave").hidden = true;
+  const r = await (await api(token, "POST", "/api/check/answer", said)).json();
+  if (r.check !== "passed") note(r.heard ? `We heard "${r.heard.trim()}".` : "We did not hear anything.");
+});
+
+async function startLive() {
+  const chunks = []; let last = 0;
+  stopMic = "opening";
+  stopMic = await openMic((c) => {
+    chunks.push(c);
+    if (chunks.length > 600) chunks.shift();
+    const now = performance.now();
+    if (now - last > 1000 && chunks.length * 128 > 24000) {
+      last = now; api(token, "POST", "/api/live-audio", pcm16(chunks)).catch(() => {});
+    }
+  });
+}
+function stopLive() { if (typeof stopMic === "function") stopMic(); stopMic = null; }
+
+function show(s) {
+  state = s;
+  const [tone, word] = paymentLook(s), on = s.ringing || s.answered;
+  document.body.dataset.tone = tone;
+  $("live").hidden = !on; $("links").hidden = on;
+  $("amount").textContent = rupees(s.amount_rupees);
+  $("state").textContent = s.answered ? word : "Calling";
+  $("why").textContent = s.answered ? s.reason : "";
+  const ask = s.answered && s.phrase && s.payment === "held";
+  $("phrase").textContent = ask ? s.phrase : ""; $("say").hidden = !ask;
+  if (s.answered && s.speaker === "live" && s.payment === "held" && !s.phrase) { if (!stopMic) startLive().catch((e) => note(e.message)); }
+  else stopLive();
+}
+</script></body></html>

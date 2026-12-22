@@ -25,7 +25,8 @@ LISTEN_WINDOW_SECONDS = 4.0
 CLEAR_BELOW = 0.30
 CLONED_ABOVE = 0.80
 
-VOICE_MIN_SECONDS = 4.0
+# The cloner refuses a reference of 5 seconds or less.
+VOICE_MIN_SECONDS = 6.0
 VOICE_MAX_SECONDS = 20.0
 
 # A cloned voice is somebody's identity: it lives in memory only and is wiped on time.

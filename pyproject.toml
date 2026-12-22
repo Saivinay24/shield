@@ -3,7 +3,18 @@ name = "shield"
 version = "0.1.0"
 description = "Holds a payment when the voice asking for it cannot be verified"
 requires-python = ">=3.11,<3.13"
-dependencies = ["fastapi>=0.115", "uvicorn[standard]>=0.32", "numpy>=1.26"]
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "numpy>=1.26",
+    "segno>=1.6.6",
+]
+
+[project.optional-dependencies]
+mac = [
+    "mlx-audio>=0.6.13",
+    "mlx-whisper>=0.4.3",
+]
 
 [dependency-groups]
 dev = ["pytest>=8", "httpx>=0.27"]

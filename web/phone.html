@@ -1,1 +1,73 @@
 <!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shield</title><link rel="stylesheet" href="/static/style.css"></head>
+<body data-tone="calm"><main aria-live="polite">
+<p class="why" id="top">Connecting</p>
+<p class="amount" id="amount" hidden></p>
+<p class="state" id="state"></p>
+<p class="why" id="why"></p>
+<p class="note" id="note" role="status"></p>
+<div class="row push" id="actions"></div>
+</main>
+<script type="module">
+import { $, api, follow, paymentLook, rupees } from "/static/common.js";
+const token = location.hash.slice(1);
+let sound, asked = false;
+
+async function hear() {
+  // Created inside the tap on Answer, which phones require before they play sound.
+  sound = new AudioContext();
+  await api(token, "POST", "/api/answer");
+  const r = await fetch("/api/call-audio", { headers: { "X-Call-Token": token } });
+  if (!r.ok) return; // the real person is speaking in the room
+  const pcm = new Int16Array(await r.arrayBuffer());
+  const buffer = sound.createBuffer(1, pcm.length, 16000);
+  buffer.getChannelData(0).set(Float32Array.from(pcm, (x) => x / 32768));
+  const play = sound.createBufferSource();
+  play.buffer = buffer; play.connect(sound.destination); play.start();
+}
+
+function buttons(...list) {
+  $("actions").replaceChildren(...list.map(([label, run, plain]) => {
+    const b = document.createElement("button");
+    b.textContent = label; b.className = plain ? "plain" : "";
+    b.onclick = async () => { b.disabled = true; $("note").textContent = "";
+      try { await run(); } catch (e) { $("note").textContent = e.message; b.disabled = false; } };
+    return b;
+  }));
+}
+
+function family(s) {
+  const [tone, word] = paymentLook(s);
+  document.body.dataset.tone = tone;
+  $("amount").hidden = !s.answered;
+  $("amount").textContent = rupees(s.amount_rupees);
+  $("top").textContent = s.answered ? `${s.owner_name} is asking you for` : s.ringing ? "Incoming call" : "Waiting for a call";
+  $("state").textContent = s.answered ? word : s.ringing ? s.owner_name : "";
+  $("why").textContent = s.answered ? s.reason : "";
+  if (s.ringing) { navigator.vibrate?.([400, 200, 400]); buttons(["Answer", hear]); }
+  else if (s.answered && s.payment === "held" && s.check === "not_started" && !s.phrase)
+    buttons(["Ask for a live check", () => api(token, "POST", "/api/check")]);
+  else buttons();
+  if (s.phrase && s.payment === "held") $("why").textContent = `Ask the caller to say: ${s.phrase}`;
+}
+
+function owner(s) {
+  const pending = s.owner_asked && s.device === "not_asked";
+  document.body.dataset.tone = s.device === "denied" ? "stop" : s.device === "confirmed" ? "go" : pending ? "held" : "calm";
+  $("amount").hidden = !pending;
+  $("amount").textContent = rupees(s.amount_rupees);
+  $("top").textContent = pending ? "Someone using your voice is asking for" : `${s.owner_name}'s phone`;
+  $("state").textContent = pending ? "Is it you?" : s.device === "denied" ? "You stopped it" : s.device === "confirmed" ? "You confirmed it" : "";
+  $("why").textContent = s.owner_asked ? "" : "Keep this open. We ask you here if anyone uses your voice to ask for money.";
+  if (pending && !asked) navigator.vibrate?.([200, 100, 200, 100, 600]);
+  asked = pending;
+  const say = (confirmed) => () => api(token, "POST", "/api/owner", { confirmed });
+  pending ? buttons(["No, stop it", say(false)], ["Yes, it is me", say(true), true]) : buttons();
+}
+
+follow(token, (s) => (s.role === "owner" ? owner : family)(s), () => {
+  document.body.dataset.tone = "calm"; $("amount").hidden = true; buttons();
+  $("top").textContent = ""; $("state").textContent = "Call ended"; $("why").textContent = "Scan a new code to join another call.";
+});
+</script></body></html>

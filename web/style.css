@@ -1,0 +1,30 @@
+:root { --calm:#1c3fc4; --held:#f5b21a; --stop:#c4122f; --go:#0a7a4d; --ink:#171a2b; --paper:#fff;
+  font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif; }
+* { box-sizing: border-box; margin: 0 }
+body { min-height: 100dvh; background: var(--calm); color: var(--paper); transition: background-color .25s }
+body[data-tone=held] { background: var(--held); color: var(--ink) }
+body[data-tone=stop] { background: var(--stop) }
+body[data-tone=go] { background: var(--go) }
+main { min-height: 100dvh; display: flex; flex-direction: column; gap: 1.25rem; padding: clamp(1.25rem, 4vw, 3.5rem) }
+.amount { font-size: clamp(3.6rem, 17vw, 12rem); line-height: .95; font-weight: 800; letter-spacing: -.04em; font-variant-numeric: tabular-nums }
+.state { font-size: clamp(2.2rem, 9vw, 6rem); line-height: 1; font-weight: 700; letter-spacing: -.02em }
+.why { font-size: clamp(1.15rem, 3.2vw, 1.9rem); line-height: 1.35; max-width: 32ch }
+.phrase { font-size: clamp(2.2rem, 8vw, 5.5rem); font-weight: 800 }
+.push { margin-top: auto }
+.row { display: flex; flex-wrap: wrap; gap: .9rem; align-items: end }
+button { font: inherit; font-size: 1.2rem; font-weight: 700; min-height: 3.6rem; padding: .8rem 1.7rem; border: 0; border-radius: 1.8rem; background: var(--paper); color: var(--ink); cursor: pointer }
+button.plain { background: transparent; color: inherit; box-shadow: inset 0 0 0 2px currentColor }
+button:disabled { opacity: .45; cursor: default }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px }
+label { display: grid; gap: .4rem; font-size: 1.05rem }
+label.tick { display: flex; gap: .7rem; align-items: center }
+label.tick input { width: 1.5rem; height: 1.5rem }
+input:not([type=checkbox]) { font: inherit; font-size: 1.3rem; padding: .8rem 1rem; border: 0; border-radius: .9rem; color: var(--ink); width: 13rem }
+canvas { width: 100%; height: clamp(5rem, 16vh, 10rem) }
+.links { display: flex; flex-wrap: wrap; gap: 2rem }
+.links figure { display: grid; gap: .6rem; max-width: 13rem; font-size: 1.05rem }
+.links svg { width: 11rem; height: 11rem; background: #fff; border-radius: .6rem }
+.links a { color: inherit }
+.note { min-height: 1.5em; font-size: 1.1rem }
+[hidden] { display: none !important }
+@media (prefers-reduced-motion: reduce) { body { transition: none } }

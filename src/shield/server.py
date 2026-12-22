@@ -1,9 +1,11 @@
 """HTTP and live updates. Rules live in policy.py and calls.py, not here."""
 import asyncio
+import os
 import time
 from pathlib import Path
 
 import numpy as np
+import segno
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -119,6 +121,17 @@ def create_app(cloner=None, listener=None, transcriber=None, clock=time.monotoni
         await publish(call)
         return dict(clone_seconds=round(clock() - began, 1))
 
+    @app.get("/api/links")
+    def links(request: Request, call: Call = member(Role.STAGE)):
+        """QR codes for the two phones. The token sits after #, so it never reaches a server log."""
+        base = os.environ.get("SHIELD_PUBLIC_URL", str(request.base_url)).rstrip("/")
+        out = ""
+        for role, who in ((Role.FAMILY, "Family phone"), (Role.OWNER, "Your own phone")):
+            url = f"{base}/phone#{call.links[role]}"
+            code = segno.make(url, error="m").svg_inline(scale=5, border=3, omitsize=True)
+            out += f'<figure>{code}<figcaption><a href="{url}" target="_blank" rel="noopener">{who}</a></figcaption></figure>'
+        return Response(out, media_type="text/html", headers={"Cache-Control": "no-store"})
+
     @app.post("/api/ring", status_code=204)
     async def ring(body: Ring, call: Call = member(Role.STAGE)):
         stop_listening(call)
@@ -173,7 +186,7 @@ def create_app(cloner=None, listener=None, transcriber=None, clock=time.monotoni
     async def end(call: Call = member(Role.STAGE)):
         stop_listening(call)
         for ws in list(watchers.pop(id(call), {})):
-            await ws.close()
+            await ws.close(1000)
         book.close(call)
 
     @app.websocket("/ws")
