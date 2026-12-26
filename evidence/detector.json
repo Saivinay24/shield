@@ -6,20 +6,20 @@
   },
   "clone": {
    "n": 62,
-   "flagged": 0.1129
+   "flagged": 0.1613
   },
-  "equal_error": 0.2064
+  "equal_error": 0.2084
  },
  "cloner_seen": {
   "genuine": {
    "n": 256,
-   "flagged": 0.0195
+   "flagged": 0.0039
   },
   "clone": {
    "n": 62,
-   "flagged": 1.0
+   "flagged": 0.9194
   },
-  "equal_error": 0.0
+  "equal_error": 0.0318
  },
  "shipped_on_indic": {
   "chatterbox": {
@@ -28,7 +28,7 @@
   },
   "encodec": {
    "n": 699,
-   "flagged": 0.98
+   "flagged": 0.9742
   },
   "espeak_ng": {
    "n": 693,
@@ -52,7 +52,7 @@
   },
   "none": {
    "n": 713,
-   "flagged": 0.0182
+   "flagged": 0.0238
   },
   "piper": {
    "n": 441,

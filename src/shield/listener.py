@@ -24,7 +24,10 @@ class OnnxListener:
         x = (audio - audio.mean()) / (audio.std() + 1e-7)
         return self._net.run(None, {"audio": x[None].astype(np.float32)})[0]
 
+    def margin(self, audio: np.ndarray) -> float:
+        """Distance from the alarm line, which was fixed on genuine speech at a 2% false alarm budget."""
+        return float(self.features(audio) @ self._w + self._b) - self._alarm_at
+
     def score(self, audio: np.ndarray) -> float:
-        """0 to 1, where 0.8 is the alarm line fixed on genuine speech at a 2% false alarm budget."""
-        z = float(self.features(audio) @ self._w + self._b) - self._alarm_at
-        return float(1 / (1 + np.exp(-np.clip(z, -30, 30) - np.log(4))))
+        """0 to 1, where 0.8 is the alarm line."""
+        return float(1 / (1 + np.exp(-np.clip(self.margin(audio), -30, 30) - np.log(4))))

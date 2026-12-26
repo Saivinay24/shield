@@ -32,4 +32,5 @@ flowchart LR
 
 - A detector is wrong sometimes, in both directions. So a warning can only hold money, and a clean result can never release a held payment.
 - The two things that release money do not depend on how the voice sounds: the owner's own phone, and words that did not exist until that second.
+- On everyday microphones the detector still raises false warnings (5 of 8 recordings). The rule above is what keeps that from blocking a real person.
 - Voices stay in memory and are dropped when the call ends, or after 15 minutes.

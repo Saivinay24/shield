@@ -1,0 +1,14 @@
+{
+ "clone_seconds": 2.6,
+ "warned_after_seconds": 1.7,
+ "clone_score": 0.9971354488089159,
+ "payment_while_warned": "held",
+ "after_owner_says_no": "blocked",
+ "real_voice": "likely_cloned",
+ "real_voice_score": 0.9706779109859095,
+ "after_owner_says_yes_only": "held",
+ "phrase": "9 6 3 7 garden",
+ "heard": "9637 Garden",
+ "check": "passed",
+ "after_live_check": "released"
+}

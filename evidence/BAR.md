@@ -25,3 +25,7 @@ Unseen speakers: 5 of 256 genuine clips flagged (1.95%), 62 of 62 clones flagged
 
 - **Change:** every English clip, genuine and cloned alike, is also added once with a random room echo, microphone tone, noise and loudness. Same split by speaker. The clean clips alone are scored, as before.
 - **Read-out:** the same five rounds, plus the same microphone recordings. This is the last version. Whatever it gives is what the README says.
+
+# Result of the last attempt: this is what ships
+
+Unseen speakers: 1 of 256 genuine clips flagged (0.4%), 57 of 62 clones flagged (91.9%). With genuine English only, 10 of 62 clones were flagged. Other recordings, never trained on (`recordings.jsonl`): 5 of 8 genuine ones raised a false warning, 7 of 9 cloned ones raised a warning. So the microphone check still fails, and the detector stays a warning only.

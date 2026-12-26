@@ -20,8 +20,8 @@ LISTEN_MIN_SECONDS = 1.5
 LISTEN_HOP_SECONDS = 0.5
 LISTEN_WINDOW_SECONDS = 4.0
 
-# Between these two scores the listener says "unsure". Placeholders until they are set
-# from real phone recordings in evidence/.
+# Between these two scores the listener says "unsure". 0.80 is the detector's alarm line,
+# fixed on genuine speech at a 2% false alarm budget (evidence/BAR.md).
 CLEAR_BELOW = 0.30
 CLONED_ABOVE = 0.80
 
