@@ -43,6 +43,17 @@
    "flagged": 1.0
   }
  },
- "english": {},
+ "english": {
+  "genuine": {
+   "n": 256,
+   "flagged": 0.7656
+  },
+  "clone": {
+   "n": 62,
+   "flagged": 1.0
+  },
+  "equal_error": 0.1925,
+  "speakers": 26
+ },
  "unseen_cloner_equal_error": 0.0
 }
