@@ -68,7 +68,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## What is new here, and what is not
 
-The app, the payment rule, the live check and this detector were written for AICUXORA from 22 December 2026. The detector's Hindi, Tamil and Telugu training features come from our earlier project, Pramaan (Smart India Hackathon 2026), and so does the lesson that a detector should not decide alone.
+The app, the payment rule, the live check and this detector were written for AICUXORA from 23 December 2026. The detector's Hindi, Tamil and Telugu training features come from our earlier project, Pramaan (Smart India Hackathon 2026), and so does the lesson that a detector should not decide alone.
 
 ## Credits
 
