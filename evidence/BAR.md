@@ -16,3 +16,12 @@
 - **Two versions reported:** genuine English only (the demo's cloner stays unseen), and genuine English plus clones (the cloner has been seen, the speakers have not). The second one ships.
 - **Pass:** the same, at most 2% of genuine clips flagged and at least 80% of clones.
 - **Second check:** real microphone recordings from the team, never trained on. LibriSpeech began as MP3 audiobooks, so a pass there alone could be about the recording and not the voice.
+
+# Result of the adapted version: passed on unseen speakers, failed the microphone check
+
+Unseen speakers: 5 of 256 genuine clips flagged (1.95%), 62 of 62 clones flagged. With genuine English only, 7 of 62 clones were flagged, so most of the gain comes from having seen this cloner. Real microphone recordings from the team: most genuine ones were still flagged. Saved in `detector_adapted.json`.
+
+# One last attempt, written before scoring it
+
+- **Change:** every English clip, genuine and cloned alike, is also added once with a random room echo, microphone tone, noise and loudness. Same split by speaker. The clean clips alone are scored, as before.
+- **Read-out:** the same five rounds, plus the same microphone recordings. This is the last version. Whatever it gives is what the README says.
