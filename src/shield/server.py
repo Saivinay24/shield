@@ -38,7 +38,7 @@ class OwnerAnswer(BaseModel):
 
 def create_app(cloner=None, listener=None, transcriber=None, clock=time.monotonic,
                stage_on_this_machine_only=False, sample: np.ndarray | None = None) -> FastAPI:
-    """`sample` is a cloned call made beforehand, so the demo also runs where nothing can be cloned."""
+    """`sample` is a computer-made call prepared beforehand, so the demo also runs where nothing can be cloned."""
     app = FastAPI(title="Shield")
     cloner = cloner or NotInstalled("The voice cloner")
     listener = listener or NotInstalled("The voice listener")
@@ -130,7 +130,7 @@ def create_app(cloner=None, listener=None, transcriber=None, clock=time.monotoni
 
     @app.post("/api/sample", status_code=201)
     def open_sample_call():
-        """A call that uses the voice cloned beforehand. The amount and name match what it says."""
+        """A call that uses the voice prepared beforehand. The amount and name match what it says."""
         if sample is None:
             raise HTTPException(404, "There is no sample voice here.")
         call = book.open(SAMPLE_NAME, SAMPLE_RUPEES, clock())

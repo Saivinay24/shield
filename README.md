@@ -23,7 +23,7 @@ uv run --extra mac shield
 
 Open the laptop address it prints. Phones on the same Wi-Fi scan the two QR codes. The first start downloads the voice models.
 
-**The hosted version, on any machine.** It never clones anyone. It plays one call cloned beforehand, from `voices/sample_clone.wav` (16 kHz, mono, 16-bit).
+**The hosted version, on any machine.** It never clones anyone. It plays one call in the cloner's own built-in voice, from `samples/sample_call.wav`. `scripts/make_sample_call.py` made it. We made three, all three raised the warning, and we kept the first.
 
 ```bash
 uv run --extra hosted shield-hosted

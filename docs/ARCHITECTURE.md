@@ -25,7 +25,7 @@ flowchart LR
 | Detector | `src/shield/listener.py` | First 5 layers of XLS-R 300m plus one trained logistic layer, run with ONNX on the CPU. |
 | Live check | `src/shield/livecheck.py` | Four digits and a word, never repeated, 12 seconds, two tries. |
 | Cloner, speech to text | `src/shield/mac.py` | Chatterbox Turbo and Whisper small on Apple Silicon. |
-| Hosted version | `src/shield/portable.py`, `Dockerfile` | A voice cloned beforehand, the same detector, Whisper base on the CPU. No cloning. |
+| Hosted version | `src/shield/portable.py`, `Dockerfile` | A call in the cloner's built-in voice, the same detector, Whisper base on the CPU. No cloning. |
 | Server | `src/shield/server.py` | FastAPI and one WebSocket per screen. |
 
 ## Why the rule is built this way

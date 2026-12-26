@@ -27,8 +27,8 @@ def lan_address() -> str:
 
 
 def sample_call():
-    """The call in voices/sample_clone.wav, if there is one: 16 kHz, mono, 16-bit."""
-    path = Path(os.environ.get("SHIELD_SAMPLE", "voices/sample_clone.wav"))
+    """The call in samples/sample_call.wav, if there is one: 16 kHz, mono, 16-bit."""
+    path = Path(os.environ.get("SHIELD_SAMPLE", "samples/sample_call.wav"))
     if not path.exists():
         return None
     with wave.open(str(path)) as w:
@@ -47,7 +47,7 @@ def main() -> None:
 
 
 def hosted() -> None:
-    """The public link: a voice cloned beforehand, real detection and a real live check, no cloning."""
+    """The public link: a computer-made voice, real detection and a real live check, no cloning."""
     from .portable import CpuTranscriber
     app = create_app(None, Listener(), CpuTranscriber(), sample=sample_call())
     uvicorn.run(app, host="0.0.0.0", port=PORT, log_level="warning", proxy_headers=True, forwarded_allow_ips="*")
