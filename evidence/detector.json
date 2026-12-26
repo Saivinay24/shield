@@ -1,0 +1,48 @@
+{
+ "alarm_at": -0.2784237563610077,
+ "trained_on": 19957,
+ "indic": {
+  "chatterbox": {
+   "n": 35,
+   "flagged": 0.8286
+  },
+  "encodec": {
+   "n": 699,
+   "flagged": 0.99
+  },
+  "espeak_ng": {
+   "n": 693,
+   "flagged": 1.0
+  },
+  "freevc24": {
+   "n": 414,
+   "flagged": 1.0
+  },
+  "kokoro": {
+   "n": 225,
+   "flagged": 1.0
+  },
+  "mac_say": {
+   "n": 443,
+   "flagged": 1.0
+  },
+  "mms_vits": {
+   "n": 696,
+   "flagged": 1.0
+  },
+  "none": {
+   "n": 713,
+   "flagged": 0.0224
+  },
+  "piper": {
+   "n": 441,
+   "flagged": 1.0
+  },
+  "xtts_v2": {
+   "n": 310,
+   "flagged": 1.0
+  }
+ },
+ "english": {},
+ "unseen_cloner_equal_error": 0.0
+}

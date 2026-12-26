@@ -11,6 +11,7 @@
     <button id="rec">Record my voice</button>
     <label class="tick"><input type="checkbox" id="ok" required>I agree to my voice being copied for this demo. It is deleted when the demo ends.</label>
   </form>
+  <button id="sample" class="plain" hidden>Use a sample voice</button>
 </section>
 <section id="live" hidden>
   <p class="amount" id="amount"></p>
@@ -36,6 +37,22 @@ let token, state, stopMic;
 const note = (t) => ($("note").textContent = t);
 const guard = (run) => async () => { try { note(""); await run(); } catch (e) { note(e.message); } };
 
+const here = await (await api(null, "GET", "/health")).json();
+$("sample").hidden = !here.sample;
+if (!here.engines.cloner) {
+  $("form").hidden = true; $("sample").className = "";
+  document.querySelector("#setup .state").textContent = "A copied voice is about to call";
+  document.querySelector("#setup .why").textContent = "It will ask a family for \u20B950,000. Open the two phones on the next screen, or as two more tabs, and watch what happens to the money.";
+}
+async function ready() {
+  $("links").innerHTML = await (await api(token, "GET", "/api/links")).text();
+  $("setup").hidden = true; $("wave").hidden = true; $("actions").hidden = false;
+}
+$("sample").onclick = guard(async () => {
+  token = (await (await api(null, "POST", "/api/sample")).json()).token;
+  follow(token, show, () => location.reload()); await ready();
+});
+
 $("form").onsubmit = async (e) => {
   e.preventDefault(); $("rec").disabled = true;
   try {
@@ -47,8 +64,7 @@ $("form").onsubmit = async (e) => {
     const voice = await record(RECORD_SECONDS, $("wave"), () => note("Recording. Say anything, like what you did today."));
     note("Copying your voice");
     const done = await (await api(token, "POST", "/api/voice?consent=true", voice)).json();
-    $("links").innerHTML = await (await api(token, "GET", "/api/links")).text();
-    $("setup").hidden = true; $("wave").hidden = true; $("actions").hidden = false;
+    await ready();
     note(`Your voice was copied in ${done.clone_seconds} seconds.`);
   } catch (err) { note(err.message); $("rec").disabled = false; }
 };

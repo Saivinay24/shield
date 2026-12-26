@@ -20,6 +20,8 @@ WEB = Path(__file__).resolve().parents[2] / "web"
 MAX_AUDIO_BYTES = int(VOICE_MAX_SECONDS * SAMPLE_RATE * 2)
 SCRIPT = "Hi, it's me, {name}. I'm in trouble and I can't explain now. Please send {amount} rupees right away."
 
+SAMPLE_NAME, SAMPLE_RUPEES = "Asha", 50_000
+
 
 class NewCall(BaseModel):
     owner_name: str = Field(min_length=1, max_length=40)
@@ -35,7 +37,8 @@ class OwnerAnswer(BaseModel):
 
 
 def create_app(cloner=None, listener=None, transcriber=None, clock=time.monotonic,
-               stage_on_this_machine_only=False) -> FastAPI:
+               stage_on_this_machine_only=False, sample: np.ndarray | None = None) -> FastAPI:
+    """`sample` is a cloned call made beforehand, so the demo also runs where nothing can be cloned."""
     app = FastAPI(title="Shield")
     cloner = cloner or NotInstalled("The voice cloner")
     listener = listener or NotInstalled("The voice listener")
@@ -101,7 +104,7 @@ def create_app(cloner=None, listener=None, transcriber=None, clock=time.monotoni
     def health():
         ready = {n: not isinstance(e, NotInstalled) for n, e in
                  dict(cloner=cloner, listener=listener, transcriber=transcriber).items()}
-        return dict(ok=True, engines=ready)
+        return dict(ok=True, engines=ready, sample=sample is not None)
 
     @app.post("/api/calls", status_code=201)
     def open_call(new: NewCall, request: Request):
@@ -124,6 +127,15 @@ def create_app(cloner=None, listener=None, transcriber=None, clock=time.monotoni
         call.reference = audio
         await publish(call)
         return dict(clone_seconds=round(clock() - began, 1))
+
+    @app.post("/api/sample", status_code=201)
+    def open_sample_call():
+        """A call that uses the voice cloned beforehand. The amount and name match what it says."""
+        if sample is None:
+            raise HTTPException(404, "There is no sample voice here.")
+        call = book.open(SAMPLE_NAME, SAMPLE_RUPEES, clock())
+        call.clone = sample
+        return dict(token=call.links[Role.STAGE], **call.view(Role.STAGE))
 
     @app.get("/api/links")
     def links(request: Request, call: Call = member(Role.STAGE)):

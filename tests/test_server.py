@@ -137,3 +137,22 @@ def test_only_the_laptop_can_open_a_call_when_phones_share_the_wifi():
     app = create_app(stage_on_this_machine_only=True)
     assert TestClient(app, client=("192.168.1.9", 5000)).post("/api/calls", json=new).status_code == 403
     assert TestClient(app, client=("127.0.0.1", 5000)).post("/api/calls", json=new).status_code == 201
+
+
+def test_sample_call_works_without_a_cloner_and_still_cannot_release_money():
+    from fastapi.testclient import TestClient
+    from shield.server import create_app
+    web = TestClient(create_app(sample=np.zeros(32000, np.float32)))
+    assert web.get("/health").json()["sample"] is True
+    made = web.post("/api/sample").json()
+    assert (made["owner_name"], made["amount_rupees"], made["payment"]) == ("Asha", 50_000, "held")
+    stage, family = {"X-Call-Token": made["token"]}, {"X-Call-Token": made["links"]["family"]}
+    assert web.post("/api/ring", json={"speaker": "clone"}, headers=stage).status_code == 204
+    assert web.post("/api/answer", headers=family).status_code == 204
+    assert len(web.get("/api/call-audio", headers=family).content) == 64000
+
+
+def test_no_sample_means_no_sample_call():
+    from fastapi.testclient import TestClient
+    from shield.server import create_app
+    assert TestClient(create_app()).post("/api/sample").status_code == 404
