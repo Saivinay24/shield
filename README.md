@@ -29,7 +29,7 @@ Open the laptop address it prints. Phones on the same Wi-Fi scan the two QR code
 uv run --extra hosted shield-hosted
 ```
 
-Or `docker build -t shield . && docker run -p 7860:7860 shield`.
+Or `docker build -t shield . && docker run -p 7860:7860 shield`. `deploy/azure.sh` puts it on a small Azure server with HTTPS.
 
 ## Test it
 
